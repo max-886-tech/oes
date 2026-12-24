@@ -1,10 +1,10 @@
 package desktop
 
 import (
-	"Spark/client/common"
-	"Spark/modules"
-	"Spark/utils"
-	"Spark/utils/cmap"
+	"oes/client/common"
+	"oes/modules"
+	"oes/utils"
+	"oes/utils/cmap"
 	"bytes"
 	"encoding/binary"
 	"encoding/hex"

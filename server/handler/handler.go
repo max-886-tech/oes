@@ -1,14 +1,14 @@
 package handler
 
 import (
-	"Spark/server/handler/bridge"
-	"Spark/server/handler/desktop"
-	"Spark/server/handler/file"
-	"Spark/server/handler/generate"
-	"Spark/server/handler/process"
-	"Spark/server/handler/screenshot"
-	"Spark/server/handler/terminal"
-	"Spark/server/handler/utility"
+	"oes/server/handler/bridge"
+	"oes/server/handler/desktop"
+	"oes/server/handler/file"
+	"oes/server/handler/generate"
+	"oes/server/handler/process"
+	"oes/server/handler/screenshot"
+	"oes/server/handler/terminal"
+	"oes/server/handler/utility"
 	"github.com/gin-gonic/gin"
 )
 

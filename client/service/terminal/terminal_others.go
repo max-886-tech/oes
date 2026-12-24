@@ -3,9 +3,9 @@
 package terminal
 
 import (
-	"Spark/client/common"
-	"Spark/modules"
-	"Spark/utils"
+	"oes/client/common"
+	"oes/modules"
+	"oes/utils"
 	"encoding/hex"
 	"github.com/creack/pty"
 	"os"

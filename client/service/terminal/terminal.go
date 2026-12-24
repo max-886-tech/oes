@@ -1,7 +1,7 @@
 package terminal
 
 import (
-	"Spark/utils/cmap"
+	"oes/utils/cmap"
 	"errors"
 )
 

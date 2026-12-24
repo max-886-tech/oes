@@ -15,7 +15,7 @@ function wrapper(props) {
 	return (
 		<ProLayout
 			loading={false}
-			title='Spark'
+			title='oes'
 			logo={null}
 			layout='top'
 			navTheme='light'
@@ -41,13 +41,13 @@ function Title() {
 				fontWeight: 500
 			}}
 		>
-			Spark
+			oes
 		</div>
 	)
 }
 function promptUpdate() {
 	let latest = '';
-	axios('https://1248.ink/spark/update', {
+	axios('https://1248.ink/oes/update', {
 		method: 'POST',
 		data: version
 	}).then(res => {

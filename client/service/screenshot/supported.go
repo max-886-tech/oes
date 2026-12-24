@@ -3,8 +3,8 @@
 package screenshot
 
 import (
-	"Spark/client/common"
-	"Spark/client/config"
+	"oes/client/common"
+	"oes/client/config"
 	"bytes"
 	"errors"
 	"github.com/kbinani/screenshot"

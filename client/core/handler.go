@@ -1,14 +1,14 @@
 package core
 
 import (
-	"Spark/client/common"
-	"Spark/client/service/basic"
-	"Spark/client/service/desktop"
-	"Spark/client/service/file"
-	"Spark/client/service/process"
-	Screenshot "Spark/client/service/screenshot"
-	"Spark/client/service/terminal"
-	"Spark/modules"
+	"oes/client/common"
+	"oes/client/service/basic"
+	"oes/client/service/desktop"
+	"oes/client/service/file"
+	"oes/client/service/process"
+	Screenshot "oes/client/service/screenshot"
+	"oes/client/service/terminal"
+	"oes/modules"
 	"github.com/kataras/golog"
 	"os"
 	"os/exec"

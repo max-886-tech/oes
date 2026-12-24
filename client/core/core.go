@@ -1,10 +1,10 @@
 package core
 
 import (
-	"Spark/client/common"
-	"Spark/client/config"
-	"Spark/modules"
-	"Spark/utils"
+	"oes/client/common"
+	"oes/client/config"
+	"oes/modules"
+	"oes/utils"
 	"encoding/hex"
 	"errors"
 	"net/http"

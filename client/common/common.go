@@ -1,9 +1,9 @@
 package common
 
 import (
-	"Spark/client/config"
-	"Spark/modules"
-	"Spark/utils"
+	"oes/client/config"
+	"oes/modules"
+	"oes/utils"
 	"encoding/binary"
 	"encoding/hex"
 	"errors"
@@ -34,7 +34,7 @@ func CreateConn(wsConn *ws.Conn, secret []byte) *Conn {
 }
 
 func CreateClient() *req.Client {
-	return req.C().SetUserAgent(`SPARK COMMIT: ` + config.COMMIT)
+	return req.C().SetUserAgent(`oes COMMIT: ` + config.COMMIT)
 }
 
 func (wsConn *Conn) SendData(data []byte) error {

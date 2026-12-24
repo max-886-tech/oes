@@ -1,9 +1,9 @@
 package main
 
 import (
-	"Spark/client/config"
-	"Spark/client/core"
-	"Spark/utils"
+	"oes/client/config"
+	"oes/client/core"
+	"oes/utils"
 	"bytes"
 	"crypto/aes"
 	"crypto/cipher"

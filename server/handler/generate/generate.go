@@ -1,10 +1,10 @@
 package generate
 
 import (
-	"Spark/modules"
-	"Spark/server/common"
-	"Spark/server/config"
-	"Spark/utils"
+	"oes/modules"
+	"oes/server/common"
+	"oes/server/config"
+	"oes/utils"
 	"bytes"
 	"encoding/hex"
 	"errors"

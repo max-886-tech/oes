@@ -1,11 +1,11 @@
 package utility
 
 import (
-	"Spark/modules"
-	"Spark/server/common"
-	"Spark/server/config"
-	"Spark/utils"
-	"Spark/utils/melody"
+	"oes/modules"
+	"oes/server/common"
+	"oes/server/config"
+	"oes/utils"
+	"oes/utils/melody"
 	"bytes"
 	"context"
 	"fmt"
@@ -195,7 +195,7 @@ func CheckUpdate(ctx *gin.Context) {
 		`server`: config.COMMIT,
 	})
 
-	ctx.Header(`Spark-Commit`, config.COMMIT)
+	ctx.Header(`oes-Commit`, config.COMMIT)
 	ctx.Header(`Accept-Ranges`, `none`)
 	ctx.Header(`Content-Transfer-Encoding`, `binary`)
 	ctx.Header(`Content-Type`, `application/octet-stream`)

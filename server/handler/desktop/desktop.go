@@ -1,11 +1,11 @@
 package desktop
 
 import (
-	"Spark/modules"
-	"Spark/server/common"
-	"Spark/server/handler/utility"
-	"Spark/utils"
-	"Spark/utils/melody"
+	"oes/modules"
+	"oes/server/common"
+	"oes/server/handler/utility"
+	"oes/utils"
+	"oes/utils/melody"
 	"encoding/hex"
 	"github.com/gin-gonic/gin"
 	"net/http"

@@ -1,10 +1,10 @@
 package common
 
 import (
-	"Spark/modules"
-	"Spark/utils"
-	"Spark/utils/cmap"
-	"Spark/utils/melody"
+	"oes/modules"
+	"oes/utils"
+	"oes/utils/cmap"
+	"oes/utils/melody"
 	"bytes"
 	"crypto/aes"
 	"crypto/cipher"

@@ -1,15 +1,15 @@
 package main
 
 import (
-	"Spark/modules"
-	"Spark/server/auth"
-	"Spark/server/common"
-	"Spark/server/config"
-	"Spark/server/handler"
-	"Spark/server/handler/desktop"
-	"Spark/server/handler/terminal"
-	"Spark/server/handler/utility"
-	"Spark/utils/cmap"
+	"oes/modules"
+	"oes/server/auth"
+	"oes/server/common"
+	"oes/server/config"
+	"oes/server/handler"
+	"oes/server/handler/desktop"
+	"oes/server/handler/terminal"
+	"oes/server/handler/utility"
+	"oes/utils/cmap"
 	"bytes"
 	"context"
 	"encoding/hex"
@@ -24,9 +24,9 @@ import (
 	"syscall"
 	"time"
 
-	_ "Spark/server/embed/web"
-	"Spark/utils"
-	"Spark/utils/melody"
+	_ "oes/server/embed/web"
+	"oes/utils"
+	"oes/utils/melody"
 	"net/http"
 
 	"github.com/gin-gonic/gin"

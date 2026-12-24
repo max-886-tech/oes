@@ -1,10 +1,10 @@
 package common
 
 import (
-	"Spark/modules"
-	"Spark/server/config"
-	"Spark/utils"
-	"Spark/utils/melody"
+	"oes/modules"
+	"oes/server/config"
+	"oes/utils"
+	"oes/utils/melody"
 	"fmt"
 	"github.com/gin-gonic/gin"
 	"github.com/kataras/golog"

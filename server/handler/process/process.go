@@ -1,11 +1,11 @@
 package process
 
 import (
-	"Spark/modules"
-	"Spark/server/common"
-	"Spark/server/handler/utility"
-	"Spark/utils"
-	"Spark/utils/melody"
+	"oes/modules"
+	"oes/server/common"
+	"oes/server/handler/utility"
+	"oes/utils"
+	"oes/utils/melody"
 	"github.com/gin-gonic/gin"
 	"net/http"
 	"time"

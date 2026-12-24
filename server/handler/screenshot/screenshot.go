@@ -1,12 +1,12 @@
 package screenshot
 
 import (
-	"Spark/modules"
-	"Spark/server/common"
-	"Spark/server/handler/bridge"
-	"Spark/server/handler/utility"
-	"Spark/utils"
-	"Spark/utils/melody"
+	"oes/modules"
+	"oes/server/common"
+	"oes/server/handler/bridge"
+	"oes/server/handler/utility"
+	"oes/utils"
+	"oes/utils/melody"
 	"github.com/gin-gonic/gin"
 	"net/http"
 	"time"
