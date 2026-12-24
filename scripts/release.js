@@ -1,27 +1,24 @@
-const process = require("process");
+// Usage: node scripts/release.js <version>   (run from the project root)
+// Replaces CHANGELOG.md with the notes for that version only.
 const fs = require("fs");
 
-let changelogs = fs.readFileSync("CHANGELOG.md", "utf-8").toString().split("\n\n\n\n");
-if (changelogs.length === 0) {
-    console.error("Failed to read CHANGELOG.md.");
+const FILE = "CHANGELOG.md";
+const version = process.argv[2];
+
+if (!version) {
+    console.error("Usage: node release.js <version>");
     process.exit(1);
 }
-let generated = false;
-for (let i = 0; i < changelogs.length; i++) {
-    let thisNotes = changelogs[i].split("\n");
-    if (thisNotes.length === 0) {
-        continue;
-    }
-    if (!thisNotes.shift().endsWith(process.argv[2])) {
-        continue
-    }
-    thisNotes.shift();
-    fs.writeFileSync("CHANGELOG.md", thisNotes.join("\n"));
-    generated = true;
-    break
-}
-if (!generated) {
-    console.log(`Failed to find version ${process.argv[2]} in current changelog.`);
+
+// Normalize Windows (CRLF) line endings so the section split works.
+const sections = fs.readFileSync(FILE, "utf-8").replace(/\r\n/g, "\n").split("\n\n\n\n");
+const section = sections.find((s) => s.split("\n")[0].endsWith(version));
+
+if (section === undefined) {
+    console.error(`Failed to find version ${version} in current changelog.`);
     process.exit(1);
 }
+
+// Drop the version heading and the line after it.
+fs.writeFileSync(FILE, section.split("\n").slice(2).join("\n"));
 console.log("New CHANGELOG.md generated.");

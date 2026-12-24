@@ -1,53 +1,18 @@
+#!/usr/bin/env bash
+# Builds the Windows client binaries (cross-compiled from Linux).
+set -euo pipefail
+cd "$(dirname "$0")/.."
+
 export GO111MODULE=auto
-export COMMIT=`git rev-parse HEAD`
-
-
-
-export GOOS=linux
-
-export GOARCH=arm
-go build -ldflags "-s -w -X 'oes/client/config.COMMIT=$COMMIT'" -o ./built/linux_arm oes/client
-export GOARCH=386
-go build -ldflags "-s -w -X 'oes/client/config.COMMIT=$COMMIT'" -o ./built/linux_i386 oes/client
-export GOARCH=arm64
-go build -ldflags "-s -w -X 'oes/client/config.COMMIT=$COMMIT'" -o ./built/linux_arm64 oes/client
-export GOARCH=amd64
-go build -ldflags "-s -w -X 'oes/client/config.COMMIT=$COMMIT'" -o ./built/linux_amd64 oes/client
-
-
-
 export GOOS=windows
+COMMIT="$(git rev-parse HEAD)"
 
-export GOARCH=arm
-go build -ldflags "-s -w -X 'oes/client/config.COMMIT=$COMMIT'" -o ./built/windows_arm oes/client
-export GOARCH=386
-go build -ldflags "-s -w -X 'oes/client/config.COMMIT=$COMMIT'" -o ./built/windows_i386 oes/client
-export GOARCH=arm64
-go build -ldflags "-s -w -X 'oes/client/config.COMMIT=$COMMIT'" -o ./built/windows_arm64 oes/client
-export GOARCH=amd64
-go build -ldflags "-s -w -X 'oes/client/config.COMMIT=$COMMIT'" -o ./built/windows_amd64 oes/client
+build() {
+    echo "Building client for windows/$1..."
+    GOARCH="$1" go build -ldflags "-s -w -H=windowsgui -X 'oes/client/config.COMMIT=$COMMIT'" -o "built/windows_$2" oes/client
+    }
 
-
-
-# export GOOS=android
-# export CGO_ENABLED=1
-
-# export GOARCH=arm
-# export CC=armv7a-linux-androideabi21-clang
-# export CXX=armv7a-linux-androideabi21-clang++
-# go build -ldflags "-s -w -X 'oes/client/config.COMMIT=$COMMIT'" -o ./built/android_arm oes/client
-
-# export GOARCH=386
-# export CC=i686-linux-android21-clang
-# export CXX=i686-linux-android21-clang++
-# go build -ldflags "-s -w -X 'oes/client/config.COMMIT=$COMMIT'" -o ./built/android_i386 oes/client
-
-# export GOARCH=arm64
-# export CC=aarch64-linux-android21-clang
-# export CXX=aarch64-linux-android21-clang++
-# go build -ldflags "-s -w -X 'oes/client/config.COMMIT=$COMMIT'" -o ./built/android_arm64 oes/client
-
-# export GOARCH=amd64
-# export CC=x86_64-linux-android21-clang
-# export CXX=x86_64-linux-android21-clang++
-# go build -ldflags "-s -w -X 'oes/client/config.COMMIT=$COMMIT'" -o ./built/android_amd64 oes/client
+build 386 i386
+build amd64 amd64
+build arm64 arm64
+echo "Client build finished."

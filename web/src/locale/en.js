@@ -11,9 +11,6 @@ export default {
 	"COMMON.DISCONNECTED": "Session disconnected",
 	"COMMON.CONNECTION_FAILED": "Connection failed",
 
-	"COMMON.UPDATE_DETAILS": "View Details",
-	"COMMON.UPDATE_DISMISS": "Dismiss",
-
 	"COMMON.HOURS": "h",
 	"COMMON.MINUTES": "m",
 	"COMMON.COLON": ": ",
