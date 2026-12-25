@@ -1,0 +1,94 @@
+oes/
+├── .git/
+├── client/
+│   ├── core/
+│   │   ├── core
+│   │   └── device
+│   ├── service/
+│   │   ├── basic
+│   │   ├── desktop
+│   │   ├── file
+│   │   ├── process
+│   │   ├── screenshot
+│   │   └── terminal
+│   ├── client
+│   └── handlers
+├── common/
+│   ├── modules/
+│   │   └── modules
+│   └── utils/
+│       ├── cmap/
+│       │   └── concurrent_map
+│       ├── melody/
+│       │   └── melody
+│       └── utils
+├── scripts/
+│   ├── build.client
+│   ├── build.server
+│   └── build.web
+├── server/
+│   ├── common/
+│   │   ├── common
+│   │   ├── config
+│   │   └── embed
+│   ├── handler/
+│   │   ├── bridge
+│   │   ├── desktop
+│   │   ├── file
+│   │   ├── generate
+│   │   ├── process
+│   │   ├── screenshot
+│   │   ├── terminal
+│   │   └── utility
+│   ├── web/
+│   │   ├── public/
+│   │   │   ├── ace
+│   │   │   ├── ext-modelist
+│   │   │   └── index
+│   │   ├── src/
+│   │   │   ├── alternates/
+│   │   │   │   ├── explorer
+│   │   │   │   ├── locale
+│   │   │   │   └── session
+│   │   │   ├── components/
+│   │   │   │   ├── desktop
+│   │   │   │   ├── editor
+│   │   │   │   ├── execute
+│   │   │   │   ├── explorer
+│   │   │   │   ├── generate
+│   │   │   │   ├── modal
+│   │   │   │   ├── procmgr
+│   │   │   │   ├── session
+│   │   │   │   ├── terminal
+│   │   │   │   ├── uploader
+│   │   │   │   └── wrapper
+│   │   │   ├── vendors/
+│   │   │   │   ├── encode
+│   │   │   │   ├── text
+│   │   │   │   ├── zcrc
+│   │   │   │   ├── zdle
+│   │   │   │   ├── zerror
+│   │   │   │   ├── zheader
+│   │   │   │   ├── zmlib
+│   │   │   │   ├── zmodem
+│   │   │   │   ├── zmodem_browser
+│   │   │   │   ├── zentry
+│   │   │   │   ├── zsession
+│   │   │   │   ├── zsubpacket
+│   │   │   │   └── zvalidation
+│   │   │   ├── 404
+│   │   │   ├── bg
+│   │   │   ├── en
+│   │   │   ├── index
+│   │   │   ├── locale
+│   │   │   ├── overview
+│   │   │   ├── prebuilt
+│   │   │   └── utils
+│   │   ├── package
+│   │   ├── package-lock
+│   │   └── webpack.config
+│   └── main
+├── .gitattributes
+├── go
+├── go.sum
+└── LICENSE

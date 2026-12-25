@@ -1,18 +1,31 @@
 package common
 
 import (
+	"bytes"
+	"crypto/aes"
+	"crypto/cipher"
+	"crypto/sha256"
+	"crypto/sha512"
+	"crypto/subtle"
+	"encoding/hex"
+	"net"
+	"net/http"
+	"regexp"
+	"strings"
+	"time"
+
 	"oes/modules"
 	"oes/utils"
 	"oes/utils/cmap"
 	"oes/utils/melody"
-	"bytes"
-	"crypto/aes"
-	"crypto/cipher"
-	"encoding/hex"
+
 	"github.com/gin-gonic/gin"
-	"net"
-	"strings"
+	"golang.org/x/crypto/bcrypt"
 )
+
+// ============================================================================
+// common.go (original)
+// ============================================================================
 
 const MaxMessageSize = (2 << 15) + 1024
 
@@ -146,7 +159,6 @@ func CheckClientReq(ctx *gin.Context) *melody.Session {
 	var result *melody.Session = nil
 	Melody.IterSessions(func(uuid string, s *melody.Session) bool {
 		if val, ok := s.Get(`Secret`); ok {
-			// Check if there's a connection matches this secret.
 			if b, ok := val.([]byte); ok && bytes.Equal(b, secret) {
 				result = s
 				return false
@@ -190,7 +202,6 @@ func EncAES(data []byte, key []byte) ([]byte, error) {
 }
 
 func DecAES(data []byte, key []byte) ([]byte, error) {
-	// MD5[16 bytes] + Data[n bytes]
 	dataLen := len(data)
 	if dataLen <= 16 {
 		return nil, utils.ErrEntityInvalid
@@ -207,4 +218,172 @@ func DecAES(data []byte, key []byte) ([]byte, error) {
 		return nil, utils.ErrFailedVerification
 	}
 	return decBuffer[:dataLen-16], nil
+}
+
+// ============================================================================
+// event.go (original)
+// ============================================================================
+
+type EventCallback func(modules.Packet, *melody.Session)
+type event struct {
+	connection string
+	callback   EventCallback
+	finish     chan bool
+	remove     chan bool
+}
+
+var events = cmap.New()
+
+func CallEvent(pack modules.Packet, session *melody.Session) {
+	if len(pack.Event) == 0 {
+		return
+	}
+	v, ok := events.Get(pack.Event)
+	if !ok {
+		return
+	}
+	ev := v.(*event)
+	if session != nil && session.UUID != ev.connection {
+		return
+	}
+	ev.callback(pack, session)
+	if ev.finish != nil {
+		ev.finish <- true
+	}
+}
+
+func AddEventOnce(fn EventCallback, connUUID, trigger string, timeout time.Duration) bool {
+	ev := &event{
+		connection: connUUID,
+		callback:   fn,
+		finish:     make(chan bool),
+		remove:     make(chan bool),
+	}
+	events.Set(trigger, ev)
+	defer close(ev.remove)
+	defer close(ev.finish)
+	select {
+	case ok := <-ev.finish:
+		events.Remove(trigger)
+		return ok
+	case ok := <-ev.remove:
+		events.Remove(trigger)
+		return ok
+	case <-time.After(timeout):
+		events.Remove(trigger)
+		return false
+	}
+}
+
+func AddEvent(fn EventCallback, connUUID, trigger string) {
+	ev := &event{
+		connection: connUUID,
+		callback:   fn,
+	}
+	events.Set(trigger, ev)
+}
+
+func RemoveEvent(trigger string, ok ...bool) {
+	v, found := events.Get(trigger)
+	if !found {
+		return
+	}
+	events.Remove(trigger)
+	ev := v.(*event)
+	if ev.remove != nil {
+		if len(ok) > 0 {
+			ev.remove <- ok[0]
+		} else {
+			ev.remove <- false
+		}
+	}
+	v = nil
+	ev = nil
+}
+
+func HasEvent(trigger string) bool {
+	return events.Has(trigger)
+}
+
+// ============================================================================
+// auth.go (original)
+// ============================================================================
+
+var credentialScheme = regexp.MustCompile(`^\$([a-zA-Z0-9]+)\$(.*)$`)
+
+type verifyFunc func(stored, candidate string) bool
+
+var algorithms = map[string]verifyFunc{
+	"plain": func(stored, candidate string) bool {
+		return subtle.ConstantTimeCompare([]byte(stored), []byte(candidate)) == 1
+	},
+	"sha256": func(stored, candidate string) bool {
+		sum := sha256.Sum256([]byte(candidate))
+		return subtle.ConstantTimeCompare([]byte(stored), []byte(hex.EncodeToString(sum[:]))) == 1
+	},
+	"sha512": func(stored, candidate string) bool {
+		sum := sha512.Sum512([]byte(candidate))
+		return subtle.ConstantTimeCompare([]byte(stored), []byte(hex.EncodeToString(sum[:]))) == 1
+	},
+	"bcrypt": func(stored, candidate string) bool {
+		return bcrypt.CompareHashAndPassword([]byte(stored), []byte(candidate)) == nil
+	},
+}
+
+type credential struct {
+	algorithm string
+	secret    string
+}
+
+var dummyBcryptHash []byte
+
+func init() {
+	dummyBcryptHash, _ = bcrypt.GenerateFromPassword([]byte("dummy"), bcrypt.DefaultCost)
+}
+
+func BasicAuth(accounts map[string]string, realm string) gin.HandlerFunc {
+	if realm == "" {
+		realm = "Authorization Required"
+	}
+	quotedRealm := `"` + strings.ReplaceAll(realm, `"`, `\"`) + `"`
+	challenge := `Basic realm=` + quotedRealm + `, charset="UTF-8"`
+
+	parsed := make(map[string]credential, len(accounts))
+	for user, raw := range accounts {
+		if m := credentialScheme.FindStringSubmatch(raw); m != nil {
+			algo := strings.ToLower(m[1])
+			if _, ok := algorithms[algo]; ok {
+				parsed[user] = credential{algorithm: algo, secret: m[2]}
+				continue
+			}
+		}
+		parsed[user] = credential{algorithm: "plain", secret: raw}
+	}
+
+	return func(c *gin.Context) {
+		user, pass, ok := c.Request.BasicAuth()
+		if !ok {
+			c.Header("WWW-Authenticate", challenge)
+			c.AbortWithStatus(http.StatusUnauthorized)
+			return
+		}
+
+		cred, found := parsed[user]
+		if !found {
+			_ = bcrypt.CompareHashAndPassword(dummyBcryptHash, []byte(pass))
+			c.Header("WWW-Authenticate", challenge)
+			c.AbortWithStatus(http.StatusUnauthorized)
+			return
+		}
+
+		verify, ok := algorithms[cred.algorithm]
+		if !ok || !verify(cred.secret, pass) {
+			c.Header("WWW-Authenticate", challenge)
+			c.AbortWithStatus(http.StatusUnauthorized)
+			return
+		}
+
+		c.Set("user", user)
+		c.Next()
+	}
 }

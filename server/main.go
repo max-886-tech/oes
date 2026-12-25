@@ -1,22 +1,13 @@
 package main
 
 import (
-	"oes/modules"
-	"oes/server/auth"
-	"oes/server/common"
-	"oes/server/config"
-	"oes/server/handler"
-	"oes/server/handler/desktop"
-	"oes/server/handler/terminal"
-	"oes/server/handler/utility"
-	"oes/utils/cmap"
 	"bytes"
 	"context"
 	"encoding/hex"
 	"fmt"
-	"github.com/rakyll/statik/fs"
 	"io"
 	"net"
+	"net/http"
 	"os"
 	"os/signal"
 	"path"
@@ -24,19 +15,22 @@ import (
 	"syscall"
 	"time"
 
-	_ "oes/server/embed/web"
+	"oes/modules"
+	"oes/server/common"
+	"oes/server/handler"
 	"oes/utils"
+	"oes/utils/cmap"
 	"oes/utils/melody"
-	"net/http"
 
 	"github.com/gin-gonic/gin"
+	"github.com/rakyll/statik/fs"
 )
 
 var blocked = cmap.New()
 var lastRequest = time.Now().Unix()
 
 func main() {
-	webFS, err := fs.NewWithNamespace(`web`)
+	webFS, err := fs.NewWithNamespace(common.Web)
 	if err != nil {
 		common.Fatal(nil, `LOAD_STATIC_RES`, `fail`, err.Error(), nil)
 		return
@@ -63,7 +57,7 @@ func main() {
 	go wsHealthCheck(common.Melody)
 
 	srv := &http.Server{
-		Addr:    config.Config.Listen,
+		Addr:    common.Config.Listen,
 		Handler: app,
 		ConnContext: func(ctx context.Context, c net.Conn) context.Context {
 			ctx = context.WithValue(ctx, `Conn`, c)
@@ -79,7 +73,7 @@ func main() {
 			common.Fatal(nil, `SERVICE_INIT`, `fail`, err.Error(), nil)
 		} else {
 			common.Info(nil, `SERVICE_INIT`, ``, ``, map[string]any{
-				`listen`: config.Config.Listen,
+				`listen`: common.Config.Listen,
 			})
 		}
 	}
@@ -128,7 +122,7 @@ func wsHandshake(ctx *gin.Context) {
 		ctx.AbortWithStatus(http.StatusUnauthorized)
 		return
 	}
-	decrypted, err := common.DecAES(clientKey, config.Config.SaltBytes)
+	decrypted, err := common.DecAES(clientKey, common.Config.SaltBytes)
 	if err != nil || !bytes.Equal(decrypted, clientUUID) {
 		ctx.AbortWithStatus(http.StatusUnauthorized)
 		return
@@ -200,7 +194,7 @@ func wsOnMessageBinary(session *melody.Session, data []byte) {
 	}
 	if pack.Act == `DEVICE_UP` || pack.Act == `DEVICE_UPDATE` {
 		session.Set(`LastPack`, utils.Unix)
-		utility.OnDevicePack(data, session)
+		handler.OnDevicePack(data, session)
 		return
 	}
 	if !common.Devices.Has(session.UUID) {
@@ -214,8 +208,8 @@ func wsOnMessageBinary(session *melody.Session, data []byte) {
 func wsOnDisconnect(session *melody.Session) {
 	if val, ok := common.Devices.Get(session.UUID); ok {
 		deviceInfo := val.(*modules.Device)
-		terminal.CloseSessionsByDevice(deviceInfo.ID)
-		desktop.CloseSessionsByDevice(deviceInfo.ID)
+		handler.CloseTerminalSessionsByDevice(deviceInfo.ID)
+		handler.CloseDesktopSessionsByDevice(deviceInfo.ID)
 		common.Info(nil, `CLIENT_OFFLINE`, ``, ``, map[string]any{
 			`device`: map[string]any{
 				`name`: deviceInfo.Hostname,
@@ -323,14 +317,14 @@ func checkAuth() gin.HandlerFunc {
 		}
 	}()
 
-	if config.Config.Auth == nil || len(config.Config.Auth) == 0 {
+	if common.Config.Auth == nil || len(common.Config.Auth) == 0 {
 		return func(ctx *gin.Context) {
 			lastRequest = utils.Unix
 			ctx.Next()
 		}
 	}
 
-	auth := auth.BasicAuth(config.Config.Auth, ``)
+	auth := common.BasicAuth(common.Config.Auth, ``)
 	return func(ctx *gin.Context) {
 		now := utils.Unix
 		passed := false
@@ -402,7 +396,7 @@ func serveGzip(ctx *gin.Context, statikFS http.FileSystem) bool {
 		return false
 	}
 
-	etag := fmt.Sprintf(`"%x-%s"`, []byte(filename), config.COMMIT)
+	etag := fmt.Sprintf(`"%x-%s"`, []byte(filename), common.COMMIT)
 	if headers.Get(`If-None-Match`) == etag {
 		ctx.Status(http.StatusNotModified)
 		return true
@@ -443,7 +437,7 @@ func serveGzip(ctx *gin.Context, statikFS http.FileSystem) bool {
 func checkCache(ctx *gin.Context, _ http.FileSystem) bool {
 	filename := path.Clean(ctx.Request.RequestURI)
 
-	etag := fmt.Sprintf(`"%x-%s"`, []byte(filename), config.COMMIT)
+	etag := fmt.Sprintf(`"%x-%s"`, []byte(filename), common.COMMIT)
 	if ctx.Request.Header.Get(`If-None-Match`) == etag {
 		ctx.Status(http.StatusNotModified)
 		return true

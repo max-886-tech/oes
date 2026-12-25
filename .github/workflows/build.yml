@@ -1,0 +1,159 @@
+name: Build Binaries
+
+on:
+  workflow_dispatch: # Manual trigger
+  push:
+    branches: [ main, master ]
+    tags:
+      - 'v*'
+  pull_request:
+    branches: [ main, master ]
+
+permissions:
+  contents: write # Needed if creating GitHub Releases on tags
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Go
+        uses: actions/setup-go@v5
+        with:
+          go-version-file: 'go.mod'
+          cache: true
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '18' # Use '16' if webpack requires it
+
+      # 1. Build the front-end
+      - name: Build front-end
+        working-directory: ./server/web
+        run: |
+          npm install
+          npm run build-prod
+        env:
+          CI: false
+          # Uncomment if using Webpack 4 on Node 17+:
+          # NODE_OPTIONS: --openssl-legacy-provider
+
+      # 2. Embed static resources
+      - name: Install statik and embed static files
+        run: |
+          go install github.com/rakyll/statik@latest
+          echo "$(go env GOPATH)/bin" >> $GITHUB_PATH
+          export PATH="$PATH:$(go env GOPATH)/bin"
+          statik -m -src="./server/web/dist" -f -dest="./server/embed" -p web -ns web
+
+      # 3. Build client & server
+      - name: Build client and server
+        run: |
+          mkdir -p ./built ./releases
+
+          # Fix CRLF line endings and make scripts executable
+          chmod +x ./scripts/build.client.sh ./scripts/build.server.sh
+          sed -i 's/\r$//' ./scripts/build.client.sh ./scripts/build.server.sh
+
+          go mod tidy
+          go mod download
+
+          ./scripts/build.client.sh
+          ./scripts/build.server.sh
+
+      # 4. Place config.json next to executables
+      - name: Add config.json to build output directories
+        run: |
+          create_config() {
+            local dest_dir="$1"
+            if [ -f "./config.json" ]; then
+              cp ./config.json "$dest_dir/config.json"
+            elif [ -f "./config.example.json" ]; then
+              cp ./config.example.json "$dest_dir/config.json"
+            else
+              cat << 'EOF' > "$dest_dir/config.json"
+          {
+              "listen": "127.0.0.0:8080",
+              "salt": "123456abcdef123456",
+              "auth": {
+                  "username": "password"
+              },
+              "log": {
+                  "level": "info",
+                  "path": "./logs",
+                  "days": 7
+              }
+          }
+          EOF
+            fi
+          }
+
+          create_config "./releases"
+          create_config "./built"
+
+      # 5. Package each binary together with config.json (same directory inside archive)
+      - name: Package binaries with config.json
+        run: |
+          mkdir -p ./packages
+          shopt -s nullglob
+
+          for file in ./releases/*; do
+            if [ -f "$file" ] && [[ ! "$file" == *.json ]]; then
+              base=$(basename "$file")
+              staging="./packages/$base"
+              mkdir -p "$staging"
+              cp "$file" "$staging/"
+              cp ./releases/config.json "$staging/"
+              (cd "$staging" && zip -r "../${base}.zip" .)
+              rm -rf "$staging"
+            fi
+          done
+
+          for file in ./built/*; do
+            if [ -f "$file" ] && [[ ! "$file" == *.json ]]; then
+              base=$(basename "$file")
+              staging="./packages/client-$base"
+              mkdir -p "$staging"
+              cp "$file" "$staging/"
+              cp ./built/config.json "$staging/"
+              (cd "$staging" && zip -r "../client-${base}.zip" .)
+              rm -rf "$staging"
+            fi
+          done
+
+      # 6. Upload raw directories (binaries + config.json side-by-side)
+      - name: Upload Client Artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: oes-client
+          path: ./built/
+          if-no-files-found: error
+
+      - name: Upload Server Artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: oes-server
+          path: ./releases/
+          if-no-files-found: error
+
+      # 7. Upload packaged zips (each contains executable + config.json)
+      - name: Upload Packaged Archives
+        uses: actions/upload-artifact@v4
+        with:
+          name: oes-packaged-zips
+          path: ./packages/*.zip
+          if-no-files-found: error
+
+      # 8. Attach to GitHub Release if a tag (v*) was pushed
+      - name: Create GitHub Release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            ./packages/*.zip
+            ./releases/config.json
+            ./built/config.json

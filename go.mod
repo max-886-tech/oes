@@ -3,7 +3,6 @@ module oes
 go 1.18
 
 require (
-	github.com/creack/pty v1.1.18
 	github.com/denisbrodbeck/machineid v1.0.1
 	github.com/gin-gonic/gin v1.7.7
 	github.com/gorilla/websocket v1.5.0
@@ -11,11 +10,10 @@ require (
 	github.com/json-iterator/go v1.1.12
 	github.com/kataras/golog v0.1.7
 	github.com/kbinani/screenshot v0.0.0-20210720154843-7d3a670d8329
+	github.com/kirides/screencapture v0.0.0-20211101142135-282f3f7e0f33
 	github.com/rakyll/statik v0.1.7
 	github.com/shirou/gopsutil/v3 v3.22.2
 )
-
-require github.com/kirides/screencapture v0.0.0-20211101142135-282f3f7e0f33
 
 require (
 	github.com/gen2brain/shm v0.0.0-20210511105953-083dbc7d9d83 // indirect
